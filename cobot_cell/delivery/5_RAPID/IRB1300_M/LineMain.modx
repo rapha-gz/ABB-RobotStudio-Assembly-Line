@@ -1,0 +1,116 @@
+MODULE LineMain
+    ! Marks the star on the shirt and stacks it in the basket
+    ! Same module in the three robots, the data is in LineData
+    VAR clock ckCycle;
+
+    PROC main()
+        InitLine;
+        RequestShirt;
+        WHILE TRUE DO
+            WaitShirt;
+            ClkReset ckCycle;
+            ClkStart ckCycle;
+            MarkLogo;
+            PickShirt;
+            StackShirt nStacked;
+            RegisterCycle;
+            IF nStacked>=nMaxStack ChangeBasket;
+        ENDWHILE
+    ENDPROC
+
+    PROC InitLine()
+        MapSignals;
+        AccSet 80,80;
+        ConfJ\On;    ! otherwise axis 6 winds up after a few cycles
+        ConfL\Off;
+        SetDO doPaint,0;
+        SetDO doVacuum,0;
+        SetDO doBasketFull,0;
+        nStacked:=0;
+        nTotal:=0;
+        nBaskets:=0;
+        nAvgCycle:=0;
+        GripLoad load0;
+        MoveJ pHome,vShirt,fine,tPen\WObj:=wobjConveyor;
+        MoveJ pPaintIn{1},vShirt,fine,tPen\WObj:=wobjConveyor;
+    ENDPROC
+
+    PROC MarkLogo()
+        FollowPath pPaintIn,vEmpty,z50,tPen,wobjConveyor;
+        MoveL pLogo{1},vContact,fine,tPen\WObj:=wobjConveyor;
+        SetDO doPaint,1;
+        FOR i FROM 2 TO nLogo DO
+            MoveL pLogo{i},vPaint,fine,tPen\WObj:=wobjConveyor;
+        ENDFOR
+        MoveL pLogo{1},vPaint,fine,tPen\WObj:=wobjConveyor;
+        SetDO doPaint,0;
+        FollowPath pPaintOut,vEmpty,z50,tPen,wobjConveyor;
+    ENDPROC
+
+    PROC PickShirt()
+        SetDO doVacuum,1;
+        FollowPath pPickIn,vEmpty,z50,tVacuum,wobjBasket;
+        ! MoveL here goes too close to the wrist singularity
+        MoveJ Offs(pPick,0,0,nApproach),vEmpty,z10,tVacuum\WObj:=wobjBasket;
+        MoveL pPick,vContact,fine,tVacuum\WObj:=wobjBasket;
+        WaitTime nVacuumDelay;
+        GripLoad loShirt;
+    ENDPROC
+
+    ! nLevel: shirts already in the basket
+    PROC StackShirt(num nLevel)
+        FollowPath pCarry,vShirt,z50,tVacuum,wobjBasket;
+        RequestShirt;
+        MoveL Offs(pStack,0,0,nLevel*nStackPitch),vShirt,fine,tVacuum\WObj:=wobjBasket;
+        SetDO doVacuum,0;
+        WaitTime nVacuumDelay;
+        GripLoad load0;
+        MoveL pCarry{Dim(pCarry,1)},vEmpty,z50,tVacuum\WObj:=wobjBasket;
+        FollowPath pReturn,vEmpty,z100,tVacuum,wobjBasket;
+        MoveJ pHome,vEmpty,z200,tPen\WObj:=wobjConveyor;
+        MoveJ pPaintIn{1},vEmpty,fine,tPen\WObj:=wobjConveyor;
+    ENDPROC
+
+    ! asks for the next shirt. The belt only moves when no shirt is waiting
+    ! at a robot, this is done in the station logic
+    PROC RequestShirt()
+        PulseDO\PLength:=0.2,doTShirt;
+    ENDPROC
+
+    PROC WaitShirt()
+        WaitDI diTShirt,1\MaxTime:=nShirtTimeout;
+    ERROR
+        IF ERRNO=ERR_WAIT_MAXTIME THEN
+            TPWrite "Robot "+stSize+": no shirt received, check the feeder";
+            RETRY;
+        ENDIF
+    ENDPROC
+
+    PROC RegisterCycle()
+        ClkStop ckCycle;
+        nCycleTime:=ClkRead(ckCycle);
+        Incr nStacked;
+        Incr nTotal;
+        nAvgCycle:=nAvgCycle+(nCycleTime-nAvgCycle)/nTotal;
+        TPWrite "Size "+stSize+" shirt "\Num:=nTotal;
+        TPWrite "  cycle time [s] "\Num:=nCycleTime;
+    ENDPROC
+
+    ! waits at home until the operator has changed the basket
+    PROC ChangeBasket()
+        MoveJ pHome,vShirt,fine,tPen\WObj:=wobjConveyor;
+        SetDO doBasketFull,1;
+        TPWrite "Basket "+stSize+" full: change it and confirm";
+        WaitDI diBasketEmpty,1;
+        SetDO doBasketFull,0;
+        nStacked:=0;
+        Incr nBaskets;
+        MoveJ pPaintIn{1},vShirt,fine,tPen\WObj:=wobjConveyor;
+    ENDPROC
+
+    PROC FollowPath(robtarget pPath{*},speeddata vPath,zonedata zPath,PERS tooldata tPath,PERS wobjdata wobjPath)
+        FOR i FROM 1 TO Dim(pPath,1) DO
+            MoveJ pPath{i},vPath,zPath,tPath\WObj:=wobjPath;
+        ENDFOR
+    ENDPROC
+ENDMODULE

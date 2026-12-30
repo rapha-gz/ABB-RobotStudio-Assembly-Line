@@ -1,0 +1,145 @@
+MODULE CellMain
+    ! GoFa packing: takes S, M and L cartons from the tray and puts them in their box
+    VAR clock ckCycle;
+
+    PROC main()
+        InitCell;
+        WHILE TRUE DO
+            FOR i FROM SIZE_S TO SIZE_L DO
+                IF CartonReady(i) PackCarton i;
+            ENDFOR
+            WaitTime 0.05;
+        ENDWHILE
+    ERROR
+        ErrorHandler;
+        RETRY;
+    ENDPROC
+
+    PROC InitCell()
+        AccSet 80,80;
+        ConfJ\Off;
+        ConfL\Off;
+        SetDO doCellReady,0;
+        FOR i FROM SIZE_S TO SIZE_L DO
+            nInBox{i}:=0;
+            SetBoxFull i,0;
+        ENDFOR
+        nPacked:=0;
+        nBoxesDone:=0;
+        nBestCycle:=999;
+        GripLoad load0;
+        TestGripper;
+        InitSafety;
+        MoveAbsJ jHome,vTravel,fine,tGripper2FG7;
+        SetDO doCellReady,1;
+    ENDPROC
+
+    PROC PackCarton(num nSize)
+        IF nInBox{nSize}>=nPerBox ChangeBox nSize;
+        ClkReset ckCycle;
+        ClkStart ckCycle;
+        PickCarton nSize;
+        PlaceCarton nSize,nInBox{nSize};
+        Incr nInBox{nSize};
+        Incr nPacked;
+        IF nInBox{nSize}>=nPerBox SetBoxFull nSize,1;
+        ClkStop ckCycle;
+        nCycleTime:=ClkRead(ckCycle);
+        IF nCycleTime<nBestCycle nBestCycle:=nCycleTime;
+        TPWrite "Packed "+stSize{nSize}+", total "\Num:=nPacked;
+        TPWrite "  cycle time [s] "\Num:=nCycleTime;
+        ! box L to the tray directly runs axis 1 into its 180 deg limit
+        IF nSize=SIZE_L MoveAbsJ jHome,vTravel,z100,tGripper2FG7;
+    ENDPROC
+
+    PROC PickCarton(num nSize)
+        VAR robtarget pPick;
+        pPick:=Offs(pTrayRef,0,(nSize-2)*nSlotPitch,0);
+        MoveJ Offs(pPick,0,0,nClear),vTravel,z50,tGripper2FG7\WObj:=wobjTray;
+        MoveL pPick,vApproach,fine,tGripper2FG7\WObj:=wobjTray;
+        GripCarton;
+        MoveL Offs(pPick,0,0,nClear),vApproach,z30,tGripper2FG7\WObj:=wobjTray;
+    ENDPROC
+
+    ! nIndex: cartons already in the box
+    PROC PlaceCarton(num nSize,num nIndex)
+        VAR robtarget pPlace;
+        wobjActiveBox:=wobjBox{nSize};
+        pPlace:=Offs(pBoxRef,0,(nIndex-(nPerBox-1)/2)*nBoxPitch,nPlaceGap);
+        MoveJ Offs(pPlace,0,0,nClear),vTravel,z50,tGripper2FG7\WObj:=wobjActiveBox;
+        MoveL pPlace,vApproach,fine,tGripper2FG7\WObj:=wobjActiveBox;
+        ReleaseCarton;
+        MoveL Offs(pPlace,0,0,nClear),vApproach,z30,tGripper2FG7\WObj:=wobjActiveBox;
+    ENDPROC
+
+    PROC GripCarton()
+        SetDO doGripClose,1;
+        WaitDI diGripped,1\MaxTime:=2;
+        GripLoad loCarton;
+    ENDPROC
+
+    PROC ReleaseCarton()
+        SetDO doGripClose,0;
+        WaitDI diGripOpen,1\MaxTime:=2;
+        WaitTime 0.2;
+        GripLoad load0;
+    ENDPROC
+
+    ! close and open once at start-up
+    PROC TestGripper()
+        SetDO doGripClose,1;
+        WaitTime 0.5;
+        ReleaseCarton;
+    ENDPROC
+
+    ! waits until the operator has put an empty box
+    PROC ChangeBox(num nSize)
+        TPWrite "Box "+stSize{nSize}+" full: operator swap required";
+        WaitUntil BoxSwapped(nSize);
+        SetBoxFull nSize,0;
+        nInBox{nSize}:=0;
+        Incr nBoxesDone;
+    ENDPROC
+
+    FUNC bool CartonReady(num nSize)
+        TEST nSize
+        CASE SIZE_S:
+            RETURN DInput(diCarton_S)=1;
+        CASE SIZE_M:
+            RETURN DInput(diCarton_M)=1;
+        DEFAULT:
+            RETURN DInput(diCarton_L)=1;
+        ENDTEST
+    ENDFUNC
+
+    FUNC bool BoxSwapped(num nSize)
+        TEST nSize
+        CASE SIZE_S:
+            RETURN DInput(diBoxSwapped_S)=1;
+        CASE SIZE_M:
+            RETURN DInput(diBoxSwapped_M)=1;
+        DEFAULT:
+            RETURN DInput(diBoxSwapped_L)=1;
+        ENDTEST
+    ENDFUNC
+
+    PROC SetBoxFull(num nSize,dionum nValue)
+        TEST nSize
+        CASE SIZE_S:
+            SetDO doBoxFull_S,nValue;
+        CASE SIZE_M:
+            SetDO doBoxFull_M,nValue;
+        DEFAULT:
+            SetDO doBoxFull_L,nValue;
+        ENDTEST
+    ENDPROC
+
+    PROC ErrorHandler()
+        IF ERRNO=ERR_WAIT_MAXTIME THEN
+            TPWrite "Gripper timeout: check carton and fingers";
+        ELSE
+            TPWrite "Error in packing cycle, ERRNO="\Num:=ERRNO;
+            Stop;
+        ENDIF
+    ENDPROC
+ENDMODULE

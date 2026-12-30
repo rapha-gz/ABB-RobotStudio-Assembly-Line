@@ -1,0 +1,645 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=2.1cm,bottom=2.1cm,left=2.2cm,right=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{DejaVuSansMono}[Extension=.ttf,Scale=0.82,BoldFont=*-Bold]
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{navy}{RGB}{23,54,104}
+\setlist{nosep,leftmargin=1.4em}
+\titleformat{\section}{\large\bfseries\sffamily\color{navy}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\sffamily\color{navy}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\emergencystretch=1.5em
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\graphicspath{{fig/}}
+
+\lstdefinelanguage{RAPID}{
+  morekeywords={PROC,ENDPROC,TRAP,ENDTRAP,IF,THEN,ELSE,ENDIF,FOR,FROM,TO,DO,ENDFOR,VAR,CONST,PERS,num,robtarget,dionum},
+  morekeywords=[2]{MoveJ,MoveL,MoveAbsJ,Offs,SetDO,WaitDI,WaitTime,StopMove,StartMove,SpeedRefresh,GripLoad,Incr,DInput,PulseDO,ClkReset,ClkStart,ClkStop,ClkRead,TPWrite,Dim},
+  sensitive=true, morecomment=[l]{!}, morestring=[b]"}
+\lstset{language=RAPID,basicstyle=\ttfamily\footnotesize,keywordstyle=\color{navy}\bfseries,keywordstyle=[2]\color{navy},
+  commentstyle=\color{gray},frame=lines,framerule=0.4pt,aboveskip=6pt,belowskip=8pt,columns=fullflexible,keepspaces=true,captionpos=t}
+
+% Statement on the use of generative AI, printed at the bottom of the cover.
+% Off by default: change \aistatementfalse to \aistatementtrue to show it.
+\newif\ifaistatement
+\aistatementfalse
+
+\begin{document}
+\hypersetup{pdftitle={EmberyLine Pack},pdfauthor={Raphael García Zapata, Santiago Vega Jimenez, Ignacio Gonzalez Melendez}}
+
+% ---------------------------------------------------------------- cover
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.8cm}
+{\sffamily\small UNIVERSIDAD CARLOS III DE MADRID\\Bachelor's Degree in Robotics Engineering}\\[1.2cm]
+{\sffamily\large Collaborative Robots}\\[0.4cm]
+{\sffamily\bfseries\LARGE\color{navy} EmberyLine Pack}\\[0.25cm]
+{\sffamily\large A collaborative inspection and packing cell\\ for a T-shirt marking line}\\[1cm]
+\includegraphics[width=\linewidth]{station.jpg}\\[1cm]
+\begin{tabular}{rl}
+\textbf{Authors:} & Raphael García Zapata\\
+ & Santiago Vega Jimenez\\
+ & Ignacio Gonzalez Melendez\\[3pt]
+\textbf{Code (GitHub):} & \url{https://github.com/rapha-gz/ABB-RobotStudio-Assembly-Line}\\[3pt]
+\textbf{Date:} & December 2026
+\end{tabular}
+\end{center}
+\vfill
+\ifaistatement
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
+\textbf{Statement on the use of generative AI.} This project was developed with \textbf{Claude (Anthropic, Claude Opus 5.6)}. Claude
+wrote a large part of the RAPID code, the Smart Components, the scripts and the text of this report, and ran the simulations in RobotStudio.
+The authors defined the project, reviewed the results and are responsible for the submitted content.}}
+\fi
+\newpage
+\setcounter{page}{1}
+
+% ---------------------------------------------------------------- 1
+\section{Introduction}
+EmberyLine is a RobotStudio project we already had: a conveyor with three ABB IRB~1300 robots that draw a logo on T-shirts and stack them by
+size in three baskets. The process stopped there. In a real factory somebody still has to take the shirts out, check the print, fold them and
+pack them, so this is the part we have built for this course.
+
+The new cell is shared by one operator and one ABB GoFa CRB~15000-5/0.95 with an OnRobot 2FG7 gripper. The operator inspects and folds each
+shirt, puts it in a flat carton and leaves the carton on a tray. The robot takes the cartons from the tray and packs them in one shipping box
+per size. There is no fence between them. Two laser scanners slow the robot down when the operator approaches and stop it before
+any contact is possible (speed and separation monitoring, SSM).
+
+We deliver two stations. The \emph{initial} version has the original line and the cobot cell without any safety measure, and we use it to show
+the risk. The \emph{final} version adds the scanners, a fence around the industrial robots and a faster marking line.
+Table~\ref{tab:results} gives the main results.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Main results.}\label{tab:results}
+\begin{tabularx}{\linewidth}{@{}P{6.1cm}LP{4.6cm}@{}}
+\toprule
+ & Result & Where it comes from\\ \midrule
+Robot cycle, one carton & 6.8~s & RobotStudio, mean of 6 cycles\\
+Operator time per shirt & 11.2~s, against 15.5~s by hand & Simulation and Table~\ref{tab:assumptions}\\
+Robot speed with the operator at the tray & 1000~mm/s before, 0 after & RobotStudio, Table~\ref{tab:before}\\
+Highest risk rating around the cobot & 300 (high) before, 1.9 (negligible) after & Table~\ref{tab:risks}\\
+Investment and payback & 67\,760~EUR, 1.9~years with two shifts & Section~\ref{sec:money}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------- 2
+\section{The process}
+\subsection{From the marking line to the shipping box}
+Shirts of sizes S, M and L arrive in random order. Each size has its own IRB~1300, which draws a star with a marker and then moves the shirt to
+its basket with a vacuum cup (Figure~\ref{fig:line}). The baskets work as a buffer between the line and the new cell.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=4.5mm,every node/.style={font=\footnotesize},
+  b/.style={draw,minimum height=11mm,text width=17.5mm,align=center,inner sep=1.5pt},h/.style={b,fill=navy!12},>={Stealth[length=2mm]}]
+\node[b](a){Shirts\\S, M, L};\node[b,right=of a](c){Marking\\IRB 1300};\node[b,right=of c](d){Stacking\\in baskets};
+\node[h,right=of d](e){Inspection,\\folding};\node[h,right=of e](f){Carton on\\the tray};\node[b,right=of f](g){Sorting,\\packing\\GoFa};\node[h,right=of g](i){Full box\\removed};
+\foreach \x/\y in {a/c,c/d,d/e,e/f,f/g,g/i} \draw[->](\x)--(\y);
+\draw[decorate,decoration={brace,amplitude=4pt,raise=3pt}](a.north west)--(d.north east) node[midway,above=8pt]{EmberyLine};
+\draw[decorate,decoration={brace,amplitude=4pt,raise=3pt}](e.north west)--(i.north east) node[midway,above=8pt]{new cell};
+\end{tikzpicture}
+\caption{Process flow. The shaded steps are done by the operator.}\label{fig:flow}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{marking.jpg}\caption{Marking the star on an L shirt}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{stacking.jpg}\caption{Moving it to the basket with the vacuum cup}\end{subfigure}
+\caption{Robot L of EmberyLine.}\label{fig:line}
+\end{figure}
+
+Folding a soft shirt and deciding whether a print is good enough are easy for a person and difficult for a robot. Sorting closed cartons by size
+is the opposite: it is simple, it is repeated almost two thousand times per shift, and it is where people make mistakes when they are tired. That
+is why we split the work this way. There are similar cases outside the classroom. The CoboSort project at the University of Modena and
+Reggio Emilia studies cobots for picking garments~\cite{cobosort}, Fraunhofer has shown automatic garment sorting~\cite{fraunhofer}, and the IFR
+reports that Electrolux raised productivity by 68\,\% in a quality-control task with ABB cobots~\cite{ifr}.
+
+\subsection{Type of collaboration}
+ISO~10218 and ISO/TS~15066 describe four collaborative modes. We compared them with what happens at the tray: the operator is there for a few
+seconds every half minute and is far away the rest of the time.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Collaborative modes considered.}\label{tab:modes}
+\begin{tabularx}{\linewidth}{@{}P{4.4cm}L@{}}
+\toprule
+Mode & For this cell\\ \midrule
+Monitored stop & Safe, but the robot would run at full speed until the last moment. We use it as the red zone.\\
+Hand guiding & Practical to teach a new carton format. It adds nothing during production.\\
+Speed and separation monitoring & The robot can work at 1~m/s while nobody is near. \textbf{Chosen.}\\
+Power and force limiting & Contact would be allowed, but the speed would always be limited to about 0.48~m/s (Table~\ref{tab:pfl}). We keep the idea for the yellow zone, at 250~mm/s.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:layout} shows the layout. The tray is at the front of the robot bench, on the side of the operator, and the boxes are at the back and to
+the left, so the robot turns away from the operator when it packs.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{0.60\linewidth}\centering\includegraphics[width=\linewidth]{layout.pdf}\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering\includegraphics[width=\linewidth]{bench.jpg}\end{minipage}
+\caption{Left, plan of the cell with the two safety fields (the dashed circle is the reach of the robot). Right, inspection bench with one shirt of each size.}\label{fig:layout}
+\end{figure}
+
+\subsection{One batch, step by step}
+The work is organised in batches of three cartons, one of each size.
+\begin{enumerate}
+\item The operator inspects, folds and cartons three shirts, which takes 24~s. Meanwhile the robot packs the previous batch.
+\item They walk to the tray. At 3.80~m from the robot the light turns yellow and the speed drops to 250~mm/s. At 2.75~m it turns red and the robot stops where it is, holding its carton if it has one.
+\item They load the three cartons in their slots and, if a shipping box is full, replace it with an empty one.
+\item When they leave the red zone the robot continues by itself, first at 250~mm/s and then at full speed.
+\end{enumerate}
+Figure~\ref{fig:sequence} is this sequence as recorded in the final simulation.
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=\linewidth]{sequence.pdf}
+\caption{First minute of the final simulation.}\label{fig:sequence}
+\end{figure}
+
+% ---------------------------------------------------------------- 3
+\section{The station in RobotStudio}
+\subsection{Smart Components}
+We only used the base components of RobotStudio, without code-behind, so the Pack\&Go files open on any computer. Figure~\ref{fig:logic} shows the
+station logic and Figure~\ref{fig:ssmlogic} the inside of the component that replaces the scanners.
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=\linewidth]{station_logic.png}
+\caption{Station logic of the final version. The two zone signals that go from \code{SC\_SafetySSM} to the GoFa are highlighted.}\label{fig:logic}
+\end{figure}
+
+\code{SC\_Operator} moves the mannequin with timers, rotators and linear movers. It remembers that a batch is finished until the tray is
+empty, so cartons are never placed on an occupied slot. \code{SC\_CartonFlow} creates the cartons, detects them in the tray with one line sensor per slot
+and keeps a queue for each box, which lets us remove a full box with its contents in one step. It also calls the operator, either
+because the tray is empty or because a full box is blocking the next carton. \code{SC\_Gripper2FG7} moves the fingers and only reports \code{diGripped} when
+something has really been attached. \code{SC\_TowerLight} shows the state of the cell and \code{SC\_BasketChange} belongs to the line (Section~\ref{sec:line}).
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=\linewidth]{ssm_logic.png}
+\caption{\code{SC\_SafetySSM} during a simulation. The operator is at 1.10~m, below both limits, so the yellow and red outputs are on.}\label{fig:ssmlogic}
+\end{figure}
+
+\subsection{Robot program}
+The GoFa program has three modules: \code{CellData} with the frames, loads and speeds, \code{CellMain} with the cycle, and \code{CellSafety} with the reaction to the
+zones. The two versions only differ in the last one. All the positions are calculated from a work object with \code{Offs}, so moving the tray or a box
+means changing one frame (Table~\ref{tab:frames}). The main routines are in Annex~\ref{sec:rapid}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Tool, work objects and distances, in mm.}\label{tab:frames}
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}P{5.2cm}L@{}}
+\toprule
+Name & Value & Meaning\\ \midrule
+\code{tGripper2FG7} & [1, 0, 152] from \code{tool0} & Centre point between the fingertips\\
+\code{wobjTray} & [550, 0, 20] & Middle slot of the tray. The slots are 140~mm apart\\
+\code{wobjBox\{1..3\}} & Radius 600, at 60, 108 and 156° & Bottom centre of each box. The cartons are 70~mm apart\\
+\code{nClear}, \code{nGripHeight} & 245, 185 & Height of the approach and of the grasp over the base of the carton\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Between the tray and the boxes the robot uses \code{MoveJ} at 1000~mm/s with zone \code{z50}, because the path there is free and the time matters more than the shape.
+The last 245~mm down to the carton, and the same distance back up, are \code{MoveL} at 400~mm/s: the carton moves between the guides of the tray or the walls of the box and
+it has to stay vertical (Figure~\ref{fig:pickplace}). After packing in box L the robot goes back through its home position. We added this move after a long
+simulation, as explained in Section~\ref{sec:problems}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{pick.jpg}\caption{Lifting an S carton from the tray}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{place.jpg}\caption{Placing an M carton in its box}\end{subfigure}
+\caption{Pick and place with the 2FG7.}\label{fig:pickplace}
+\end{figure}
+
+\subsection{Gripper and loads}
+The gripper weighs 1.1~kg according to its datasheet~\cite{onrobot} and we added 0.04~kg for the fingertips. Centres of gravity and inertias were calculated treating the
+gripper and the carton as solid blocks with their real dimensions.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Loads used in \code{tooldata} and \code{loaddata}.}\label{tab:loads}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Mass (kg) & Centre of gravity from the flange (mm) & $I_{xx},\ I_{yy},\ I_{zz}$ (kg\,m²)\\ \midrule
+2FG7 with fingertips & 1.14 & [0, 0, 65] & 0.00274, 0.00245, 0.00125\\
+Carton with one shirt & 0.25 & [1, 0, 237] & 0.00086, 0.00214, 0.00133\\
+Together & 1.39 & [0, 0, 96] & 0.00967, 0.01066, 0.00258\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We digitised the load diagram of the robot from the ABB product specification~\cite{abbspec} and placed both cases on it
+(Figure~\ref{fig:load}). The smallest curve ABB gives is for 1.5~kg, more than our total load, and both points are well inside it. The same document
+limits the inertia on the last two axes, and Table~\ref{tab:loadcheck} shows that we use about a fifth of what is allowed on axis~5. For the grip we
+assumed an acceleration of 5~m/s² and a friction coefficient of 0.3. That needs 6.2~N per finger, and the gripper is set to 40~N.
+
+\begin{figure}[!htbp]
+\begin{minipage}[c]{0.52\linewidth}
+\centering\includegraphics[width=\linewidth]{load.pdf}
+\captionof{figure}{Load diagram of the CRB~15000-5/0.95 with our two load cases.}\label{fig:load}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.45\linewidth}
+\centering\small
+\captionof{table}{Load check.}\label{tab:loadcheck}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Value & Limit\\ \midrule
+Payload (kg) & 1.39 & 5\\
+Axis 5 (kg\,m²) & 0.074 & 0.35\\
+Axis 6 (kg\,m²) & 0.0026 & 0.10\\
+Grip force (N) & 6.2 & 40 (set)\\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\footnotesize Axis 5: $m\left[(Z+0.101)^2+(L+0.08)^2\right]+\max(J_x,J_y)$\\
+Axis 6: $mL^2+J_z$
+\end{minipage}
+\end{figure}
+
+\subsection{Why the GoFa 5}
+\begin{table}[!htbp]
+\centering\small
+\caption{Robots considered (data from ABB~\cite{abbspec,abbportfolio}).}\label{tab:robots}
+\begin{tabularx}{\linewidth}{@{}lccccL@{}}
+\toprule
+Robot & Payload & Reach & Axes & Max. TCP speed & \\ \midrule
+YuMi, single arm & 0.5~kg & 0.56~m & 7 & 1.5~m/s & Cannot even lift the gripper\\
+\textbf{GoFa 5} & 5~kg & 0.95~m & 6 & 2.2~m/s & Chosen\\
+GoFa 10 & 10~kg & 1.52~m & 6 & 2.0~m/s & More weight and price than we need\\
+IRB 1300-7/1.4 & 7~kg & 1.4~m & 6 & -- & Not collaborative, it needs a fence\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The load is 28\,\% of the payload, which leaves room for heavier garments such as hoodies. The TCP never goes farther than 0.61~m from axis~1, well inside
+the reach. Six axes are enough because the gripper always points down and only has to turn to align with each box. During the whole cycle axis 5 stays between 46°
+and 76°, away from the wrist singularity at 0°. The robot also has torque sensors in every joint and safety functions rated PL~d, Cat.~3.
+
+\subsection{Cycle time}
+We measured the cycle in the simulation, from one release to the next, with the operator outside the zones.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Robot cycle for one carton.}\label{tab:cycle}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Phase & Time (s)\\ \midrule
+From the box to the tray, and down & 2.98\\
+Close and check the grip & 0.38\\
+Up, across, and down into the box & 3.20\\
+Open and release & 0.26\\ \midrule
+Total & 6.82\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The robot needs 20.5~s for a batch of three cartons and the operator needs 33.6~s, so the robot has always finished when the operator returns. Each visit costs 8.3~s with
+the robot slow or stopped, although part of that time it had nothing to do anyway. The operator sets the pace of the cell: 11.2~s per shirt, or 322 shirts per hour. The
+improved line gives 284 per hour, so in practice the line is the bottleneck and the operator has around 12\,\% of the time left for rejects and
+box changes.
+
+% ---------------------------------------------------------------- 4
+\section{Economic study}\label{sec:money}
+All prices are without VAT. For the robot we took the middle of a published range, 30\,000 to 37\,500 EUR~\cite{price}, and for the scanners a distributor
+listing~\cite{rs}. The other prices and the hours of engineering are our own estimates.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Investment, in EUR.}\label{tab:capex}
+\begin{tabularx}{\linewidth}{@{}Lr@{\hspace{1.2cm}}Lr@{}}
+\toprule
+Equipment & & Integration & \\ \midrule
+GoFa CRB 15000-5/0.95 with OmniCore C30 & 33\,750 & Engineering, 60~h at 45~EUR & 2\,700\\
+2FG7 gripper and quick changer & 4\,900 & Programming, 80~h at 45~EUR & 3\,600\\
+RobotStudio Premium, SafeMove options & 2\,500 & Installation, 60~h at 40~EUR & 2\,400\\
+Cabinet, safety relay, tower light & 3\,200 & Risk assessment and CE, 50~h at 55~EUR & 2\,750\\
+Two SICK nanoScan3 scanners & 8\,200 & Training, 24~h at 40~EUR & 960\\
+Bench, tray, fixtures, floor marking & 2\,800 & & \\ \midrule
+CAPEX & 55\,350 & Integration & 12\,410\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The total is 67\,760~EUR. The integration, the gripper, the mechanics and the cabinet add up to 0.7 times the price of the robot, inside the range of 0.5 to 3 we saw in class.
+Running the cell with two shifts costs about 2\,660~EUR per year: maintenance 1\,200, safety validation 600, refresher training 400, fingertips 300 and electricity 157.
+Over five years the total cost of ownership is 81\,000~EUR.
+
+The saving comes from the 4.3~s per shirt that the operator no longer spends on sorting and packing, at 25.72~EUR per hour of labour in Spain~\cite{ine}, and from fewer shirts sent in the
+wrong size.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Return on the investment.}\label{tab:roi}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & 1 shift & 2 shifts & 3 shifts\\ \midrule
+Shirts per year & 425\,379 & 850\,758 & 1\,276\,137\\
+Operator hours saved per year & 509 & 1\,019 & 1\,528\\
+Labour (EUR) & 13\,102 & 26\,204 & 39\,306\\
+Fewer sorting errors (EUR) & 5\,743 & 11\,485 & 17\,228\\
+Operating cost (EUR) & $-$2\,579 & $-$2\,657 & $-$2\,736\\
+Net saving per year (EUR) & 16\,266 & 35\,032 & 53\,798\\ \midrule
+Payback (years) & 4.2 & 1.9 & 1.3\\
+ROI after five years & 20\,\% & 159\,\% & 297\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=0.52\linewidth]{payback.pdf}
+\caption{Accumulated cash flow.}\label{fig:payback}
+\end{figure}
+
+With one shift the project is hard to defend. With two it pays back in less than two years, and this does not depend much on our estimates: without the quality
+saving the payback is 2.9~years, if packing by hand takes 6~s instead of 7.5~s it is 2.6~years, and if the investment is 25\,\% higher it is 2.4~years. There is one condition.
+The hours saved only count if the operator uses them for something else.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Benefits, with two shifts.}\label{tab:benefits}
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}P{5.4cm}L@{}}
+\toprule
+ & Value & How we got it\\ \midrule
+Productivity & 39\,\% more shirts per operator & From 15.5~s to 11.2~s per shirt\\
+Quality & 3\,800 fewer wrong shipments per year & Sorting errors from 0.5\,\% to 0.05\,\%, 3~EUR each\\
+Material & 4\,250 cartons per year & Damaged cartons from 1\,\% to 0.5\,\%\\
+No fence at the tray & 12\,660~EUR & Fence, gate, light curtain and transfer unit of a closed cell. The scanners take 8\,200 of them\\
+Ergonomics & Rating from 25 to 1.2 & Hazard 10 in Table~\ref{tab:risks}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------- 5
+\newpage
+\section{Risk assessment}
+\subsection{Method and results}
+We used the Pilz method from the course, $\mathrm{PHR}=\mathrm{DPH}\times\mathrm{PO}\times\mathrm{PA}\times\mathrm{FE}$: degree of possible harm, probability of occurrence, possibility of
+avoidance and frequency of exposure. A result up to 10 is negligible, up to 20 very low, up to 45 low, up to 160 significant, up to 500 high, and above that very high. Following ISO~12100,
+the first iteration only changes the design. The second one adds safeguards and information for the user. Table~\ref{tab:risks} is the summary, and Annex~\ref{sec:risktables} has a table for each hazard
+with the four factors and the reason for each change.
+
+\input{risk_summary}
+
+Changing the design is enough for the gripper and the sharp edges, because there the injury itself becomes smaller. It is not enough for impacts, clamping or the IRB~1300. A robot that weighs
+28~kg and moves at 1~m/s is just as dangerous with a better layout, so the probability has to come down with a safety function.
+
+\subsection{Size of the safety fields}
+The protective distance follows ISO/TS~15066, $S=S_h+S_r+S_s+C+Z$. For $C$ we used ISO~13855 with a horizontal field at a height of 0.2~m: $C=1200-0.4\cdot 200=1120$ mm.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Radius of the red field.}\label{tab:ssm}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Term & Calculation & mm\\ \midrule
+$S_h$, operator & 1600~mm/s $\times$ (0.070 scanner + 0.024 controller + 0.35 stop) & 710\\
+$S_r$, robot before the stop & 250~mm/s $\times$ 0.094~s & 24\\
+$S_s$, robot while stopping & 250~mm/s $\times$ 0.35~s, no deceleration assumed & 88\\
+$C$, intrusion & ISO 13855 & 1120\\
+$Z$, scanner tolerance & & 65\\ \midrule
+$S$ & & 2006\\
+Front of the carton at the tray & measured from axis 1 & 700\\
+Radius needed & we chose \textbf{2750} & 2706\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 0.024~s are the reaction time ABB gives for a discrete safety input~\cite{safemove}. In the simulation the arm stopped 0.22~s after the red signal, but the virtual controller does not model
+the brakes, so we calculated with 0.35~s. The yellow field gives the robot time to slow down before the red one. Going from 1000 to 250~mm/s took 0.62~s, and with 0.65~s
+the operator walks 1.04~m. That gives 3.79~m, and we chose 3.80~m. The short formula from class, $1.6\,(T_R+T_B)$, gives 1.62~m with $T_B=1$ s, without the intrusion distance.
+
+We also wanted the yellow speed to be harmless if everything else failed. Table~\ref{tab:pfl} has the speed limit for a free impact, $v=2F/\sqrt{k\mu}$, with the contact forces of
+ISO/TS~15066. At 250~mm/s we are below all of them. Contact with the head is not acceptable in any case, and only the stop protects from it.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Speed limits for a free impact with a robot of 28~kg.}\label{tab:pfl}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Body part & $k$ (N/mm) & Mass (kg) & Quasi-static limit (N) & Speed limit (m/s)\\ \midrule
+Forefinger, hand & 75 & 0.6 & 140 & 1.35\\
+Arm nerve & 40 & 2 & 160 & 1.20\\
+Deltoid & 35 & 40 & 150 & 0.48\\
+Sternum & 25 & 40 & 140 & 0.53\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Before and after}
+In the initial version the operator loads the tray while the robot works at full speed next to their hands. In the final one the robot is stopped (Figure~\ref{fig:before}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{before.jpg}\caption{Initial version, robot at 1000~mm/s}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{after.jpg}\caption{Final version, robot stopped in the middle of a transfer}\end{subfigure}
+\caption{The operator at the tray.}\label{fig:before}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Both versions in simulation.}\label{tab:before}
+\begin{tabularx}{\linewidth}{@{}LP{3.6cm}P{5.0cm}@{}}
+\toprule
+ & Initial & Final\\ \midrule
+Maximum TCP speed, operator closer than 2.75~m & 1000~mm/s & 250~mm/s during 0.22~s, then 0\\
+TCP speed while the tray is loaded & up to 1000~mm/s & 0\\
+Time moving with the operator closer than 2.75~m & 58\,\% & 0\,\% in normal work\\
+Cartons packed in 62~s & 6 & 5\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=\linewidth]{speed.pdf}
+\caption{Distance of the operator and speed of the robot. The operator is inside the red radius in the shaded parts.}\label{fig:speed}
+\end{figure}
+
+In normal work the robot has already finished when the operator comes back, so the zones hardly show. To test them properly we shortened the inspection to 8~s, case (c) of
+Figure~\ref{fig:speed}. The operator now arrives while the robot is carrying a carton. It slows down, stops without dropping the carton, and finishes the movement when they leave. The three cases
+are in the videos \code{Video\_Initial\_NoSafety}, \code{Video\_Final\_SSM} and \code{Video\_Final\_EarlyReturn}.
+
+\subsection{Performance level}
+A serious injury (S2) with frequent exposure (F2) and some possibility of avoiding it (P1) asks for \textbf{PL~d} according to ISO~13849-1, and ISO~10218 also asks for Category~3.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Safety functions of the cell.}\label{tab:pl}
+\begin{tabularx}{\linewidth}{@{}P{3.0cm}LP{2.6cm}P{4.4cm}@{}}
+\toprule
+Function & Hardware & Rating & In the simulation\\ \midrule
+Presence detection & Two SICK nanoScan3 & PL d, Type 3 & \code{SC\_SafetySSM}\\
+Stop and 250~mm/s & OmniCore C30 with SafeMove (SST, TSP) & PL d, Cat. 3 & RAPID traps\\
+Emergency stop & FlexPendant and a button at the bench & PL d, Cat. 3 & Not simulated\\
+Gate of the line & Interlock with guard locking and reset & PL d, Cat. 3 & Geometry, and robot at home\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Does the final version reach PL~d, Cat.~3?} The hardware we propose does, because every element has that rating and the scanner outputs are two monitored channels. The PFH$_\mathrm{d}$ of the complete chain
+would still have to be calculated. The simulated station by itself does not. A RAPID trap and a virtual signal are normal single-channel control, and they show how the cell behaves but they do
+not protect anybody. We did not configure SafeMove, since it needs the real scanner fields and a validation on the real robot.
+
+Before using the cell in production the integrator would have to assess it as a whole (robot, gripper, cartons, bench and floor), measure the stopping time, mark the collaborative space on the floor and
+sign the CE declaration. The robot alone is only partly completed machinery.
+
+% ---------------------------------------------------------------- 6
+\section{Changes in the original line}\label{sec:line}
+The original EmberyLine gives 148 shirts per hour, less than half of what the new cell can take, so we also worked on it. In the first version each robot had its own copy of the program, with targets called \code{Target\_10},
+\code{Target\_20} and so on. The belt also waited until a robot had marked the shirt, stacked it and come back, so only one of the three robots was working at any time.
+
+Now there is one program, \code{LineMain}, and a data module per robot. The next shirt is requested while the robot is still stacking (Listing~\ref{lst:line}), and the shirts travel 0.45~m apart instead of 0.6~m. This is half
+of the distance between two robots, so two of them can work during the same stop. The robots wait just above the belt, only the last 60~mm of the approach are slow, and the belt runs at 0.25~m/s instead of 0.20~m/s. The belt does not move
+while a shirt is waiting at a station. Without this condition a shirt could pass its robot.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The line before and after. Simulations of 239~s, with 9 and 18 shirts stacked.}\label{tab:line}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Original & Improved & \\ \midrule
+Cycle of robot L (s) & 13.7 & 11.0 & $-$20\,\%\\
+Cycle of robot M (s) & 20.0 & 16.3 & $-$19\,\%\\
+Cycle of robot S (s) & 17.2 & 14.8 & $-$14\,\%\\
+Time between shirts (s) & 24.3 & 12.7 & $-$48\,\%\\
+Shirts per hour & 148 & 284 & +92\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Most of the gain comes from the overlap and not from faster movements. The sizes arrive in random order, so short runs give different numbers.
+
+Some changes are not about speed. Picking and stacking are now linear movements, with a stop and 0.2~s for the vacuum to build up. The tool has a realistic mass (1.8~kg, it was 1~kg with zero inertia). There
+are time-outs with messages on the FlexPendant. After 12 shirts a robot waits at home for an empty basket, because the original program kept stacking higher and higher. The shirts now
+disappear when the simulation stops, before they stayed and disturbed the next run. Finally, the three robots are inside a fence with an interlocked gate (Figure~\ref{fig:gate}), because changing a basket
+next to an industrial robot was the highest risk of all.
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=0.66\linewidth]{gate.jpg}
+\caption{Fence and gate of the line. The operator bench is on the right.}\label{fig:gate}
+\end{figure}
+
+% ---------------------------------------------------------------- 7
+\section{Tests and problems}\label{sec:problems}
+\begin{table}[!htbp]
+\centering\small
+\caption{Tests on the delivered stations.}\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{}P{3.1cm}LL@{}}
+\toprule
+Test & What we looked at & Result\\ \midrule
+Early return & Operator arrives in the middle of a transfer & Slows down, stops, keeps the carton, continues\\
+Long run, 175~s & Several batches and box changes & 16 cartons, three boxes changed, no motion errors\\
+Repeated start & Stopped at 8, 15.5 and 30~s and started again & Clean tray and operator at the bench every time\\
+Sorting & Size of every shirt in the baskets & 9 of 9 right in the original line, 6 of 6 in the improved one\\
+Full basket & Robot stops after 12 shirts & L and S continued after 8~s. M has the same program, but we did not simulate its restart\\
+Pack\&Go & Both files opened with the wizard & Four controllers start and the station runs\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Several things did not work at first, and some of them only appeared in long simulations:
+\begin{itemize}
+\item Our first fields had radii of 2.90 and 2.20~m. When we did the calculation properly they were too small, and the bench had to move away from the robot.
+\item After about 12 cartons the GoFa stopped with a joint out of range error. The way from box L back to the tray took axis~1 past 180°. Now it returns through home.
+\item With box L full and another L carton on the tray, the robot waited for the operator and the operator waited for an empty tray, so nobody moved. The operator is now also called when a full box is blocking.
+\item We had switched off the configuration control (\code{ConfJ\textbackslash Off}) in the line robots. The wrist of one of them wound up and it stopped after its first cycle. It is on again.
+\item A motion instruction does not accept an element of an array of work objects, so we copy it first.
+\end{itemize}
+
+% ---------------------------------------------------------------- 8
+\section{Assumptions and limits}
+\begin{table}[!htbp]
+\centering\small
+\caption{Assumptions.}\label{tab:assumptions}
+\begin{tabularx}{\linewidth}{@{}P{4.2cm}P{4.6cm}L@{}}
+\toprule
+ & Value & Why\\ \midrule
+Inspect, fold and carton & 8~s per shirt & Our estimate, trained person with a folding board\\
+Sort and pack by hand & 7.5~s per shirt & Our estimate: read the size, walk to the box, place, count\\
+Working time & 220 days, 8~h per shift, 85\,\% available & Usual planning values\\
+Walking speed & 1.2~m/s, and 1.6~m/s for safety & The second one is the value of ISO~13855\\
+Shirt and carton & 0.18~kg and 0.07~kg & Cotton T-shirt in a thin cardboard box\\
+Sorting errors & 0.5\,\% by hand, 0.05\,\% with the robot & Our estimate. Section~\ref{sec:money} has the result without it\\
+Stop time of the GoFa & 0.35~s & Higher than in the simulation (0.22~s)\\
+Tool of the IRB 1300 & 1.8~kg & From the CAD model. \code{LoadIdentify} has to be run on the real robot\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The cell is designed for one operator and one box per size, and it needs 2.75~m of free floor around the robot. Anybody else who walks through the field stops it too. In the simulation the mannequin walks in a straight line without moving
+its arms, the cartons are rigid, and we did not animate the rejected shirts or the way from the baskets to the bench. The scanners are two circles around axis~1. A real field would follow the shape of the bench and could be smaller.
+
+% ---------------------------------------------------------------- 9
+\section{Conclusions}
+The robot does the repetitive part and the operator keeps the part that needs eyes and hands. With this split one person packs 39\,\% more shirts per hour, and with two shifts the cell is paid back in about two years.
+Speed and separation monitoring fits a task where the person only comes for a few seconds. What it costs is floor space, more than we expected at the beginning.
+
+The simulation was very useful for the layout, the cycle time and the logic between the robots and the operator. It cannot prove a performance level, and the times of the operator would have to be measured with real people.
+
+For another project we would start with the risk assessment, since the size of the fields decided the layout and we had to move everything once. We would also run long simulations earlier. The two worst errors never appeared in the first minute.
+If there is a GoFa in the laboratory, testing the scanner fields and SafeMove on it would be the natural next step.
+
+The stations, the RAPID modules, the scripts for the plots and this report are in the GitHub repository on the cover.
+
+% ---------------------------------------------------------------- references
+\begin{thebibliography}{99}\small\raggedright\setlength{\itemsep}{1pt}
+\bibitem{cobosort} CoboSort project, University of Modena and Reggio Emilia. \url{https://www.cobosort.unimore.it/}
+\bibitem{fraunhofer} Fraunhofer Vision. \emph{Automatic sorting system}, Control 2024. \url{https://www.vision.fraunhofer.de/en/events/participation-in-trade-fairs/special-show/control-special-show-2024/automatic-sorting-system.html}
+\bibitem{ifr} International Federation of Robotics. \emph{Collaborative Robots: how robots work alongside humans}. Position paper, November 2024.
+\bibitem{onrobot} OnRobot. \emph{2FG7 datasheet v2.0}. \url{https://onrobot.com/storage/datasheets/2fg7/datasheet_2fg7_v2.0_en.pdf}
+\bibitem{abbspec} ABB. \emph{Product specification CRB 15000}, 3HAC077390-001. \url{https://www.manualslib.com/manual/4187483/Abb-Crb-15000.html}
+\bibitem{abbportfolio} ABB. \emph{Collaborative robotics portfolio}, 2023. Course material.
+\bibitem{price} Grab a Robot. \emph{ABB GoFa CRB 15000 price guide 2026}. \url{https://www.grabarobot.com/blog/abb-gofa-crb-15000-price-guide-2026/}
+\bibitem{rs} RS Components. SICK nanoScan3 listing. \url{https://nz.rs-online.com/web/p/light-detection-and-ranging/2856791}
+\bibitem{ine} INE. \emph{Encuesta Trimestral de Coste Laboral}, third quarter of 2025. \url{https://www.ine.es/dyngs/Prensa/ETCL3T25.pdf}
+\bibitem{safemove} ABB. \emph{Application manual: Functional safety and SafeMove for OmniCore}, 3HAC066559-001.
+\bibitem{iso} ISO/TS 15066:2016, ISO 10218-1 and -2, ISO 12100:2010, ISO 13849-1, ISO 13855, ISO 13854, ISO 13857, ISO 14119, ISO 14120, ISO/TR 20218-1.
+\bibitem{course} \emph{Collaborative Robots}, UC3M. Course slides L1 to L5 and Pilz risk assessment material.
+\end{thebibliography}
+
+% ---------------------------------------------------------------- annexes
+\appendix
+\titleformat{\section}{\large\bfseries\sffamily\color{navy}}{Annex \thesection.}{0.5em}{}
+\newpage
+\section{Risk tables}\label{sec:risktables}
+DPH, degree of possible harm. PO, probability of occurrence. PA, possibility of avoidance. FE, frequency of exposure. The same tables are in \code{Risk\_Assessment.xlsx}.
+
+\input{risk_tables}
+
+\newpage
+\enlargethispage{3\baselineskip}
+\section{RAPID routines}\label{sec:rapid}
+The complete modules are in the folder \code{5\_RAPID}.
+
+\lstinputlisting[caption={\code{CellMain}: cycle of one carton.},label=lst:cycle]{code/packcarton.txt}
+\lstinputlisting[caption={\code{CellSafety}: reaction to the zones, final version.},label=lst:safety]{code/safety.txt}
+\lstinputlisting[caption={\code{LineMain}: stacking. The next shirt is requested before the current one is released.},label=lst:line]{code/stackshirt.txt}
+
+\end{document}

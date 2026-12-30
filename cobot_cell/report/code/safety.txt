@@ -1,0 +1,22 @@
+TRAP trWarningZone
+    ApplySpeed;
+ENDTRAP
+
+TRAP trProtectiveStop
+    StopMove;
+    Tower 0,0,1;
+    Incr nProtStops;
+    WaitDI diZoneRed,0;
+    ApplySpeed;
+    StartMove;
+ENDTRAP
+
+PROC ApplySpeed()
+    IF DInput(diZoneYellow)=1 THEN
+        SpeedRefresh nReducedPct;
+        Tower 0,1,0;
+    ELSE
+        SpeedRefresh 100;
+        Tower 1,0,0;
+    ENDIF
+ENDPROC

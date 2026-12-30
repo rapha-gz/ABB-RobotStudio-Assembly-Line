@@ -1,0 +1,219 @@
+\begin{minipage}{\linewidth}
+\captionof{table}{Hazard 1. Arm or gripper hits the operator at the tray.}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{2.05cm}*{4}{>{\centering\arraybackslash}p{0.68cm}}P{2.35cm}L@{}}
+\toprule
+Type & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Mechanical, impact / transient contact}\\
+Where & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Shared tray, front of the bench. Affects: hand, forearm, chest}\\
+Task & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Operator loads three cartons while the robot moves at 1 m/s}\\
+Description & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{In the initial version the robot does not detect people. The operator enters the working area once per batch, so a free impact is likely.}\\
+\midrule
+ & DPH & PO & PA & FE & PHR & Measures\\ \midrule
+Initial & 3 & 4 & 2.5 & 5 & \cellcolor[HTML]{FCE4CC}150, significant & No measures.\\
+1st iteration & 3 & 2.5 & 2.5 & 5 & \cellcolor[HTML]{FCE4CC}94, significant & Layout: boxes at 60 to 156°, tray at the front, so the robot does not cross the operator side when it packs. Last 245 mm of every approach vertical and limited to 400 mm/s. \emph{PO 4 to 2.5: fewer crossing paths. Severity is unchanged at 1 m/s.}\\
+2nd iteration & 0.5 & 0.05 & 2.5 & 5 & \cellcolor[HTML]{E3F1E5}0.31, negligible & Speed and separation monitoring: two laser scanners, 25 \% speed at 3.80 m and protective stop at 2.75 m. SafeMove Tool Speed Supervision at 250 mm/s in the yellow zone. \emph{PO to 0.05: the robot stands still when the operator can reach it. DPH to 0.5: at 250 mm/s any contact stays below the TS 15066 limits.}\\
+\midrule
+Standards & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{ISO/TS 15066 5.5.4; ISO 13855}\\
+Safety function & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{SSM protective stop (SS2/SOS) and TSP, PL d Cat. 3}\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\vspace{9pt}
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Hazard 2. Hand trapped between carton and tray or box wall.}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{2.05cm}*{4}{>{\centering\arraybackslash}p{0.68cm}}P{2.35cm}L@{}}
+\toprule
+Type & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Mechanical, crushing / quasi-static clamping}\\
+Where & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Tray slots and shipping boxes. Affects: hand, fingers}\\
+Task & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Operator corrects a carton while the robot descends}\\
+Description & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Vertical descent towards a rigid surface: the hand cannot move away once it is clamped.}\\
+\midrule
+ & DPH & PO & PA & FE & PHR & Measures\\ \midrule
+Initial & 3 & 4 & 5 & 5 & \cellcolor[HTML]{F8CFC6}300, high & No measures.\\
+1st iteration & 3 & 2.5 & 5 & 5 & \cellcolor[HTML]{F8CFC6}188, high & Cartons are held 185 mm above the base, which leaves more than 100 mm free under the fingers. Tray guides are 50 mm high and open at both ends. The carton is the only part that enters the box. \emph{PO 4 to 2.5: free space according to ISO 13854. The hand still cannot escape a clamping.}\\
+2nd iteration & 0.5 & 0.05 & 5 & 5 & \cellcolor[HTML]{E3F1E5}0.62, negligible & SSM stop at 2.75 m. Backup: GoFa collision detection with SafeMove stand-still supervision. Rule: cartons are only corrected when the tower light is red. \emph{PO to 0.05: no motion with a person at the tray. DPH to 0.5: torque limits release the clamping.}\\
+\midrule
+Standards & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{ISO 13854 (EN 349); ISO/TS 15066}\\
+Safety function & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{Protective stop and SST, PL d Cat. 3}\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\vspace{9pt}
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Hazard 3. Fingers pinched by the gripper.}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{2.05cm}*{4}{>{\centering\arraybackslash}p{0.68cm}}P{2.35cm}L@{}}
+\toprule
+Type & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Mechanical, pinching / shearing}\\
+Where & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{OnRobot 2FG7 fingers. Affects: fingers}\\
+Task & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Operator touches a carton while the gripper closes}\\
+Description & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{The 2FG7 can close with up to 140 N at 450 mm/s, enough to break a finger bone in the worst case.}\\
+\midrule
+ & DPH & PO & PA & FE & PHR & Measures\\ \midrule
+Initial & 3 & 2.5 & 2.5 & 5 & \cellcolor[HTML]{FCE4CC}94, significant & No measures.\\
+1st iteration & 0.25 & 1.25 & 2.5 & 5 & \cellcolor[HTML]{E3F1E5}3.91, negligible & Grip force set to 40 N (safety factor 6.5 for a 0.25 kg carton). Opening limited to 46 mm for a 36 mm carton: 5 mm per side, less than a finger. \emph{DPH 3 to 0.25: 40 N is far below the 140 N finger limit. PO 2.5 to 1.25: no room for a finger.}\\
+2nd iteration & 0.25 & 0.05 & 2.5 & 5 & \cellcolor[HTML]{E3F1E5}0.16, negligible & The gripper only closes at the pick point with the red zone free. Signal diGripped is monitored with a 2 s time-out. \emph{PO to 0.05: nobody is present when the gripper closes.}\\
+\midrule
+Standards & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{ISO/TR 20218-1; ISO/TS 15066 Table A.2}\\
+Safety function & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{Protective stop, PL d Cat. 3}\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\vspace{9pt}
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Hazard 4. Cut or puncture with fingertips or carton edges.}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{2.05cm}*{4}{>{\centering\arraybackslash}p{0.68cm}}P{2.35cm}L@{}}
+\toprule
+Type & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Mechanical, penetration by sharp edges or points}\\
+Where & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Gripper fingertips, carton corners. Affects: hand, forearm}\\
+Task & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Loading the tray, cleaning the gripper}\\
+Description & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Aluminium fingertips and cardboard edges can scratch or cut the skin.}\\
+\midrule
+ & DPH & PO & PA & FE & PHR & Measures\\ \midrule
+Initial & 0.5 & 4 & 2.5 & 5 & \cellcolor[HTML]{FFF6D6}25, low & No measures.\\
+1st iteration & 0.25 & 1.25 & 2.5 & 5 & \cellcolor[HTML]{E3F1E5}3.91, negligible & Fingertips with 5 mm radius and TPU cover. Cartons handled by their flat faces. \emph{DPH 0.5 to 0.25: only a scratch is possible. PO 4 to 1.25: no exposed edges.}\\
+2nd iteration & 0.25 & 1.25 & 0.75 & 3 & \cellcolor[HTML]{E3F1E5}0.7, negligible & Light cut-resistant gloves (EN 388) and a cleaning procedure with the robot stopped. \emph{PA 2.5 to 0.75: static edges, easy to avoid. FE 5 to 3: only daily cleaning is left.}\\
+\midrule
+Standards & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{ISO 12100 6.2.2.1; EN 388}\\
+Safety function & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{Not required (inherent design)}\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\vspace{9pt}
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Hazard 5. Carton falls or is thrown during the transfer.}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{2.05cm}*{4}{>{\centering\arraybackslash}p{0.68cm}}P{2.35cm}L@{}}
+\toprule
+Type & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Mechanical, falling or flying items}\\
+Where & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Path from tray to boxes. Affects: head, feet}\\
+Task & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Operator walks near the bench}\\
+Description & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{A carton of 0.25 kg can be lost at 1 m/s and 1.1 m height because of a power cut or a poor grip.}\\
+\midrule
+ & DPH & PO & PA & FE & PHR & Measures\\ \midrule
+Initial & 0.5 & 2.5 & 5 & 5 & \cellcolor[HTML]{FFF6D6}31, low & No measures.\\
+1st iteration & 0.5 & 1.25 & 5 & 5 & \cellcolor[HTML]{EEF5DD}16, very low & The 2FG7 is self-locking and keeps the grip without power. AccSet 80,80 limits the acceleration. Grip checked by diGripped before the lift. \emph{PO 2.5 to 1.25: the grip is mechanical and it is checked.}\\
+2nd iteration & 0.25 & 0.05 & 5 & 5 & \cellcolor[HTML]{E3F1E5}0.31, negligible & SSM keeps people 2.75 m away while the robot carries a carton. The path stays above the bench. \emph{PO to 0.05: nobody is within reach of a lost carton. DPH to 0.25: it lands on the bench.}\\
+\midrule
+Standards & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{ISO 10218-2; ISO 12100}\\
+Safety function & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{Protective stop, PL d Cat. 3}\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\vspace{9pt}
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Hazard 6. Sleeve, hair or fabric caught by the arm.}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{2.05cm}*{4}{>{\centering\arraybackslash}p{0.68cm}}P{2.35cm}L@{}}
+\toprule
+Type & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Mechanical, entanglement / shearing}\\
+Where & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Joints 2 to 5 and gripper cable. Affects: hand, arm, neck}\\
+Task & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Operator handles textiles next to the moving arm}\\
+Description & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Loose clothes, hair or a shirt can be caught between links or by the gripper cable.}\\
+\midrule
+ & DPH & PO & PA & FE & PHR & Measures\\ \midrule
+Initial & 3 & 2.5 & 2.5 & 5 & \cellcolor[HTML]{FCE4CC}94, significant & No measures.\\
+1st iteration & 3 & 1.25 & 2.5 & 5 & \cellcolor[HTML]{FCE4CC}47, significant & GoFa links without pinch points and with internal cables. The gripper cable is fixed to the arm in a smooth sleeve. Shirts reach the robot only inside cartons. \emph{PO 2.5 to 1.25: no loose cable and no loose fabric near the arm.}\\
+2nd iteration & 0.5 & 0.05 & 2.5 & 5 & \cellcolor[HTML]{E3F1E5}0.31, negligible & SSM stop, close-fitting work clothes, hair tied back, no lanyards. \emph{PO to 0.05: the arm does not move near people. DPH to 0.5: limited joint torque.}\\
+\midrule
+Standards & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{ISO 12100 6.2.2; ISO 10218-1}\\
+Safety function & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{Protective stop, PL d Cat. 3}\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\vspace{9pt}
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Hazard 7. Operator hit by an IRB 1300 when changing a basket.}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{2.05cm}*{4}{>{\centering\arraybackslash}p{0.68cm}}P{2.35cm}L@{}}
+\toprule
+Type & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Mechanical, crushing / impact, industrial robot}\\
+Where & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{EmberyLine robots L, M and S. Affects: head, upper body}\\
+Task & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Entering the line to remove a full basket}\\
+Description & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{The three IRB 1300 are not collaborative and the original station had no guards. Shirts must be taken out several times per hour.}\\
+\midrule
+ & DPH & PO & PA & FE & PHR & Measures\\ \midrule
+Initial & 25 & 4 & 2.5 & 4 & \cellcolor[HTML]{EFAFA6}1000, very high & No measures.\\
+1st iteration & 25 & 1.25 & 2.5 & 3 & \cellcolor[HTML]{F8CFC6}234, high & Perimeter fence 2.0 m high outside the robot envelope. A counter in RAPID stops the robot at home after 12 shirts, so entries are planned. \emph{PO 4 to 1.25: a fixed guard prevents accidental access. FE 4 to 3: one planned entry per basket.}\\
+2nd iteration & 25 & 0.05 & 2.5 & 3 & \cellcolor[HTML]{E3F1E5}9.38, negligible & Interlocked gate with guard locking. It opens only with the robots stopped at home, and the reset is outside with full view of the line. Personal padlock during the change. \emph{PO to 0.05: access and motion exclude each other.}\\
+\midrule
+Standards & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{ISO 14119; ISO 14120; ISO 13857; ISO 10218-2}\\
+Safety function & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{Interlocking guard, PL d Cat. 3}\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\vspace{9pt}
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Hazard 8. Unexpected restart or wrong safety configuration.}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{2.05cm}*{4}{>{\centering\arraybackslash}p{0.68cm}}P{2.35cm}L@{}}
+\toprule
+Type & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Control system, failure of the safety function}\\
+Where & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Whole cobot cell. Affects: hand, upper body}\\
+Task & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Operator hidden behind the bench, or parameters changed after maintenance}\\
+Description & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{The robot resumes by itself when the field is free. A blind spot or a wrong field set could start motion next to a person.}\\
+\midrule
+ & DPH & PO & PA & FE & PHR & Measures\\ \midrule
+Initial & 3 & 2.5 & 5 & 5 & \cellcolor[HTML]{F8CFC6}188, high & No measures.\\
+1st iteration & 3 & 1.25 & 5 & 5 & \cellcolor[HTML]{FCE4CC}94, significant & Two scanners in opposite corners remove the blind side of the bench. The tower light shows the state from everywhere. \emph{PO 2.5 to 1.25: no blind spots.}\\
+2nd iteration & 3 & 0.05 & 2.5 & 5 & \cellcolor[HTML]{E3F1E5}1.88, negligible & SafeMove configuration locked by user rights and checksum, validated and signed after every change. Restart only when both fields are free. Field test at every shift start. \emph{PO to 0.05: dual channel with diagnostics. PA 5 to 2.5: the light warns before motion.}\\
+\midrule
+Standards & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{ISO 13849-1/-2; ISO 14118}\\
+Safety function & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{All safety functions, PL d Cat. 3}\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\vspace{9pt}
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Hazard 9. Fast joint motion near a singularity.}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{2.05cm}*{4}{>{\centering\arraybackslash}p{0.68cm}}P{2.35cm}L@{}}
+\toprule
+Type & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Mechanical, unexpected speed of the elbow or wrist}\\
+Where & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Joints 4 to 6. Affects: arm, head}\\
+Task & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Programming, hand guiding or a new carton format}\\
+Description & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Near the wrist singularity a slow TCP motion needs a very fast joint motion, which the operator does not expect.}\\
+\midrule
+ & DPH & PO & PA & FE & PHR & Measures\\ \midrule
+Initial & 3 & 2.5 & 5 & 3 & \cellcolor[HTML]{FCE4CC}112, significant & No measures.\\
+1st iteration & 3 & 1.25 & 5 & 3 & \cellcolor[HTML]{FCE4CC}56, significant & Pick and place poses with |J5| above 46° along the whole cycle, checked in simulation. The transfers are joint moves (MoveJ). \emph{PO 2.5 to 1.25: the path never comes close to J5 = 0.}\\
+2nd iteration & 3 & 0.05 & 2.5 & 3 & \cellcolor[HTML]{E3F1E5}1.13, negligible & SafeMove Axis Speed Supervision, manual mode limited to 250 mm/s with the three-position enabling device, trained programmers. \emph{PO to 0.05: overspeed causes a stop. PA 5 to 2.5: reduced speed in manual mode.}\\
+\midrule
+Standards & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{ISO 10218-1; ISO 12100}\\
+Safety function & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{ASP and enabling device, PL d Cat. 3}\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\vspace{9pt}
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Hazard 10. Repetitive sorting and lifting.}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{2.05cm}*{4}{>{\centering\arraybackslash}p{0.68cm}}P{2.35cm}L@{}}
+\toprule
+Type & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Ergonomic, repetitive movement, posture}\\
+Where & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Manual packing station. Affects: shoulder, wrist, back}\\
+Task & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Sorting and packing every shirt by hand}\\
+Description & \multicolumn{6}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.05cm-2\tabcolsep}@{}}{Without the cobot one person sorts, turns and bends for every carton of the shift.}\\
+\midrule
+ & DPH & PO & PA & FE & PHR & Measures\\ \midrule
+Initial & 0.5 & 4 & 2.5 & 5 & \cellcolor[HTML]{FFF6D6}25, low & No measures.\\
+1st iteration & 0.5 & 1.25 & 2.5 & 5 & \cellcolor[HTML]{E3F1E5}7.81, negligible & The cobot takes over sorting, transfer and packing. Tray at 0.72 m and bench at 0.90 m. \emph{PO 4 to 1.25: the repetitive arm movement disappears.}\\
+2nd iteration & 0.25 & 1.25 & 0.75 & 5 & \cellcolor[HTML]{E3F1E5}1.17, negligible & Job rotation every two hours and height-adjustable inspection bench. \emph{DPH 0.5 to 0.25 and PA to 0.75: the operator can change posture and pace.}\\
+\midrule
+Standards & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{ISO 11228-3; EN 1005-5}\\
+Safety function & \multicolumn{6}{@{\hspace{\tabcolsep}}l@{}}{Not required}\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\vspace{9pt}

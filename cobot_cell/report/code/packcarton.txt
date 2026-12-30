@@ -1,0 +1,36 @@
+PROC PackCarton(num nSize)
+    IF nInBox{nSize}>=nPerBox ChangeBox nSize;
+    ClkReset ckCycle;
+    ClkStart ckCycle;
+    PickCarton nSize;
+    PlaceCarton nSize,nInBox{nSize};
+    Incr nInBox{nSize};
+    Incr nPacked;
+    IF nInBox{nSize}>=nPerBox SetBoxFull nSize,1;
+    ClkStop ckCycle;
+    nCycleTime:=ClkRead(ckCycle);
+    IF nCycleTime<nBestCycle nBestCycle:=nCycleTime;
+    TPWrite "Packed "+stSize{nSize}+", total "\Num:=nPacked;
+    TPWrite "  cycle time [s] "\Num:=nCycleTime;
+    ! box L to the tray directly runs axis 1 into its 180 deg limit
+    IF nSize=SIZE_L MoveAbsJ jHome,vTravel,z100,tGripper2FG7;
+ENDPROC
+
+PROC PickCarton(num nSize)
+    VAR robtarget pPick;
+    pPick:=Offs(pTrayRef,0,(nSize-2)*nSlotPitch,0);
+    MoveJ Offs(pPick,0,0,nClear),vTravel,z50,tGripper2FG7\WObj:=wobjTray;
+    MoveL pPick,vApproach,fine,tGripper2FG7\WObj:=wobjTray;
+    GripCarton;
+    MoveL Offs(pPick,0,0,nClear),vApproach,z30,tGripper2FG7\WObj:=wobjTray;
+ENDPROC
+
+PROC PlaceCarton(num nSize,num nIndex)
+    VAR robtarget pPlace;
+    wobjActiveBox:=wobjBox{nSize};
+    pPlace:=Offs(pBoxRef,0,(nIndex-(nPerBox-1)/2)*nBoxPitch,nPlaceGap);
+    MoveJ Offs(pPlace,0,0,nClear),vTravel,z50,tGripper2FG7\WObj:=wobjActiveBox;
+    MoveL pPlace,vApproach,fine,tGripper2FG7\WObj:=wobjActiveBox;
+    ReleaseCarton;
+    MoveL Offs(pPlace,0,0,nClear),vApproach,z30,tGripper2FG7\WObj:=wobjActiveBox;
+ENDPROC

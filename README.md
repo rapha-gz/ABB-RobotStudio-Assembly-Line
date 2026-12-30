@@ -5,6 +5,18 @@ A sophisticated **ABB RobotStudio** simulation of an automated assembly line. Th
 ## Project Overview
 The "EmberyLine" simulates a T-shirt processing plant. A conveyor generates products ("Cosmic T-Shirts") at random intervals (every 3 seconds). The system sorts these products by **size**, directing them to specific workstations where robots perform value-added tasks before palletizing them into baskets.
 
+## EmberyLine Pack: collaborative cell
+
+![Final station](cobot_cell/report/fig/station.jpg)
+
+In December 2026 the line got a second part for the course *Collaborative Robots* at UC3M: an operator inspects and folds the shirts, and an ABB GoFa CRB 15000-5/0.95 with an OnRobot 2FG7 gripper packs them by size. They share a tray without a fence, with speed and separation monitoring (ISO/TS 15066). The marking line was also improved and now has guards.
+
+* [Report (pdf)](cobot_cell/delivery/1_Report/EmberyLine_Pack_Report.pdf)
+* [Stations and instructions](cobot_cell/delivery/README.md)
+* [Folder contents](cobot_cell/README.md)
+
+Team: Raphael García Zapata, Santiago Vega Jimenez and Ignacio Gonzalez Melendez.
+
 ## Tech Stack & Hardware
 * **Software:** ABB RobotStudio & RAPID Programming.
 * **Robots:** 3x **IRB 1300-7/1.4** (Selected for 1.4m reach and 6-DOF flexibility).

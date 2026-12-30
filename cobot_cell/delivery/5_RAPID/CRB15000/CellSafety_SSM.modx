@@ -1,0 +1,53 @@
+MODULE CellSafety
+    ! Final version, speed and separation monitoring (ISO/TS 15066)
+    ! green 100 %, yellow nReducedPct %, red stop
+    ! In the real cell the zones go to SafeMove as safe inputs, not only here
+    VAR intnum irYellowOn;
+    VAR intnum irYellowOff;
+    VAR intnum irRedOn;
+
+    PROC InitSafety()
+        IDelete irYellowOn;
+        IDelete irYellowOff;
+        IDelete irRedOn;
+        nProtStops:=0;
+        CONNECT irRedOn WITH trProtectiveStop;
+        ISignalDI diZoneRed,1,irRedOn;
+        CONNECT irYellowOn WITH trWarningZone;
+        ISignalDI diZoneYellow,1,irYellowOn;
+        CONNECT irYellowOff WITH trWarningZone;
+        ISignalDI diZoneYellow,0,irYellowOff;
+        ApplySpeed;
+        IF DInput(diZoneRed)=1 WaitDI diZoneRed,0;
+    ENDPROC
+
+    TRAP trWarningZone
+        ApplySpeed;
+    ENDTRAP
+
+    ! drives stay on, the path continues when the operator has left
+    TRAP trProtectiveStop
+        StopMove;
+        Tower 0,0,1;
+        Incr nProtStops;
+        WaitDI diZoneRed,0;
+        ApplySpeed;
+        StartMove;
+    ENDTRAP
+
+    PROC ApplySpeed()
+        IF DInput(diZoneYellow)=1 THEN
+            SpeedRefresh nReducedPct;
+            Tower 0,1,0;
+        ELSE
+            SpeedRefresh 100;
+            Tower 1,0,0;
+        ENDIF
+    ENDPROC
+
+    PROC Tower(dionum nGreen,dionum nYellow,dionum nRed)
+        SetDO doTowerGreen,nGreen;
+        SetDO doTowerYellow,nYellow;
+        SetDO doTowerRed,nRed;
+    ENDPROC
+ENDMODULE

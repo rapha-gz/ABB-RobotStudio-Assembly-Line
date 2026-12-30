@@ -1,0 +1,48 @@
+MODULE CellData
+    ! Data of the packing cell. mm, kg, s
+    ! If the tray or a box is moved, only its work object has to change
+
+
+    ! OnRobot 2FG7, 1.1 kg + 0.04 kg fingertips. Inertia as a 144x90x71 block
+    PERS tooldata tGripper2FG7:=[TRUE,[[1,0,152],[1,0,0,0]],[1.14,[0,0,65],[1,0,0,0],0.00274,0.00245,0.00125]];
+
+    ! folded shirt 0.18 kg + carton 0.07 kg (250x36x200)
+    PERS loaddata loCarton:=[0.25,[0,0,85],[1,0,0,0],0.00086,0.00214,0.00133];
+
+    ! origin at the bottom centre. X along the carton, Y across it
+    PERS wobjdata wobjTray:=[FALSE,TRUE,"",[[550,0,20],[1,0,0,0]],[[0,0,0],[1,0,0,0]]];
+    PERS wobjdata wobjBox{3}:=[[FALSE,TRUE,"",[[300,519.615,5],[0.866025,0,0,0.5]],[[0,0,0],[1,0,0,0]]],
+                               [FALSE,TRUE,"",[[-185.41,570.634,5],[0.587785,0,0,0.809017]],[[0,0,0],[1,0,0,0]]],
+                               [FALSE,TRUE,"",[[-548.127,244.042,5],[0.207912,0,0,0.978148]],[[0,0,0],[1,0,0,0]]]];
+
+    ! \WObj does not accept wobjBox{n}, so PlaceCarton copies it here first
+    PERS wobjdata wobjActiveBox:=[FALSE,TRUE,"",[[300,519.615,5],[0.866025,0,0,0.5]],[[0,0,0],[1,0,0,0]]];
+
+    CONST num SIZE_S:=1;
+    CONST num SIZE_M:=2;
+    CONST num SIZE_L:=3;
+    CONST string stSize{3}:=["S","M","L"];
+    CONST num nSlotPitch:=140;      ! tray slots
+    CONST num nBoxPitch:=70;        ! cartons in the box
+    CONST num nPerBox:=4;           ! cartons per box
+    CONST num nGripHeight:=185;     ! TCP above the carton base
+    CONST num nClear:=245;          ! approach and retract
+    CONST num nPlaceGap:=3;         ! let go 3 mm above the floor
+
+    ! tool down, fingers close along Y
+    CONST robtarget pTrayRef:=[[0,0,nGripHeight],[0,0,1,0],[0,0,0,0],[9E9,9E9,9E9,9E9,9E9,9E9]];
+    CONST robtarget pBoxRef:=[[0,0,nGripHeight],[0,0,1,0],[0,0,0,0],[9E9,9E9,9E9,9E9,9E9,9E9]];
+    CONST jointtarget jHome:=[[30,-20,40,0,70,0],[9E9,9E9,9E9,9E9,9E9,9E9]];
+
+    CONST speeddata vTravel:=[1000,250,5000,1000];
+    CONST speeddata vApproach:=[400,150,5000,1000];
+    CONST num nReducedPct:=25;      ! yellow zone: 250 mm/s
+
+    ! counters
+    PERS num nInBox{3}:=[0,0,0];
+    PERS num nPacked:=0;
+    PERS num nBoxesDone:=0;
+    PERS num nCycleTime:=0;
+    PERS num nBestCycle:=999;
+    PERS num nProtStops:=0;
+ENDMODULE

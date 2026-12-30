@@ -1,0 +1,8 @@
+MODULE CellSafety
+    ! Initial version: the robot does not know where the operator is.
+    ! Only for the "before" simulation
+    PROC InitSafety()
+        nProtStops:=0;
+        SpeedRefresh 100;
+    ENDPROC
+ENDMODULE

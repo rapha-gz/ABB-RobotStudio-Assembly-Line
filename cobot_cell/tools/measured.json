@@ -1,0 +1,67 @@
+{
+ "line_cycles": [
+  [
+   "L",
+   13.680000000000007,
+   11.003999999999998
+  ],
+  [
+   "M",
+   20.0496,
+   16.30200000000001
+  ],
+  [
+   "S",
+   17.195999999999998,
+   14.766000000000002
+  ]
+ ],
+ "line_takt_orig": 24.27733333333333,
+ "line_takt_final": 12.660705882352941,
+ "line_rate_orig": 148.286467486819,
+ "line_rate_final": 284.3443354148082,
+ "line_n": [
+  9,
+  18
+ ],
+ "line_T": [
+  239.472,
+  239.184
+ ],
+ "robot_cycle": 6.820000000000001,
+ "robot_cycles_n": 6,
+ "phases": [
+  [
+   "Move from the box to the tray and descend",
+   2.975999999999999
+  ],
+  [
+   "Close the gripper and check the grip",
+   0.37600000000000006
+  ],
+  [
+   "Lift, transfer and descend into the box",
+   3.2040000000000006
+  ],
+  [
+   "Open the gripper and release",
+   0.26400000000000173
+  ]
+ ],
+ "init_vmax_red": 1000.1999999999999,
+ "init_vmax_load": 1000.1999999999999,
+ "init_move_pct": 57.66423357664234,
+ "init_packed": 6,
+ "fin_vmax_red": 250.1,
+ "fin_vmax_load": 0.0,
+ "fin_move_pct": 0.0,
+ "fin_packed": 5,
+ "cmp_T": 62.016,
+ "long_packed": 16,
+ "t_stop": 0.21600000000000108,
+ "t_slow": 0.6240000000000023,
+ "zone_time": 8.328000000000001,
+ "j5_min": 45.71,
+ "j5_max": 76.11,
+ "r_max": 0.6091503344823839
+}

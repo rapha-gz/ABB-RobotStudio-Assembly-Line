@@ -1,0 +1,16 @@
+PROC StackShirt(num nLevel)
+    FollowPath pCarry,vShirt,z50,tVacuum,wobjBasket;
+    RequestShirt;
+    MoveL Offs(pStack,0,0,nLevel*nStackPitch),vShirt,fine,tVacuum\WObj:=wobjBasket;
+    SetDO doVacuum,0;
+    WaitTime nVacuumDelay;
+    GripLoad load0;
+    MoveL pCarry{Dim(pCarry,1)},vEmpty,z50,tVacuum\WObj:=wobjBasket;
+    FollowPath pReturn,vEmpty,z100,tVacuum,wobjBasket;
+    MoveJ pHome,vEmpty,z200,tPen\WObj:=wobjConveyor;
+    MoveJ pPaintIn{1},vEmpty,fine,tPen\WObj:=wobjConveyor;
+ENDPROC
+
+PROC RequestShirt()
+    PulseDO\PLength:=0.2,doTShirt;
+ENDPROC

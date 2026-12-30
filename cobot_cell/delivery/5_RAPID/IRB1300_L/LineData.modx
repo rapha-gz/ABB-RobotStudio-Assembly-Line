@@ -1,0 +1,80 @@
+MODULE LineData
+    ! Data of robot L. LineMain is the same for the three robots
+    ! Positions taken from the original EmberyLine program
+
+    CONST string stSize:="L";
+    CONST num nLogo:=5;             ! points of the star
+    CONST num nStackPitch:=45;      ! one shirt in the basket
+    CONST num nMaxStack:=12;        ! 540 mm, the basket is 600
+    CONST num nShirtTimeout:=60;    ! s
+    CONST num nVacuumDelay:=0.2;    ! s
+    CONST num nApproach:=60;        ! last part of the descent, slow
+    CONST speeddata vEmpty:=v1500;  ! no shirt
+    CONST speeddata vShirt:=v1000;  ! with shirt
+    CONST speeddata vContact:=v300; ! touching the shirt
+    CONST speeddata vPaint:=v50;    ! limited by the marker
+
+    ! vacuum cup and marker on the same plate. 1.8 kg estimated from the CAD,
+    ! LoadIdentify has to be run on the real robot
+    PERS tooldata tVacuum:=[TRUE,[[106.338,-0.37,126.015],[0.92388,0,0.382683,0]],[1.8,[-15,0,80],[1,0,0,0],0.0082,0.0195,0.0157]];
+    PERS tooldata tPen:=[TRUE,[[-174.289,-0.18,194.277],[0.92388,0,-0.382683,0]],[1.8,[-15,0,80],[1,0,0,0],0.0082,0.0195,0.0157]];
+    PERS loaddata loShirt:=[0.2,[106,0,140],[1,0,0,0],0,0,0];
+    TASK PERS wobjdata wobjConveyor:=[FALSE,TRUE,"",[[0,0,0],[0.707107,0,0,-0.707107]],[[-138.5,797.5,215],[1,0,0,0]]];
+    TASK PERS wobjdata wobjBasket:=[FALSE,TRUE,"",[[-297.071,-483.108,-2.929],[0.707107,0,0,-0.707107]],[[-1483.11,894.071,175.929],[1,0,0,0]]];
+
+    ! marking (wobjConveyor, tPen)
+    CONST robtarget pHome:=[[138.68,311.78,1118.29],[0.653281,-0.270598,0.270598,0.653281],[-1,0,0,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]]; ! clear of the conveyor
+    ! way in, waits at the first one
+    CONST robtarget pPaintIn{3}:=[
+        [[138.32,105.27,619.74],[0,0.707107,0.707107,0],[0,-1,2,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]],
+        [[69.83,-203.88,86.32],[0,0.707107,0.707107,0],[0,-2,3,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]],
+        [[45.02,-88.93,16.72],[0.000001,0.707106,0.707108,0],[0,-2,3,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]]];
+    ! star
+    CONST robtarget pLogo{5}:=[
+        [[8.88,-22.1,16.78],[0,0.707106,0.707108,-0.000001],[0,-2,3,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]],
+        [[-26.03,-2.63,16.78],[0.000001,0.707106,0.707108,0],[0,-2,3,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]],
+        [[8.64,23.48,16.78],[0,0.707106,0.707108,-0.000001],[0,-2,3,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]],
+        [[-11.53,-22.82,16.78],[0.000001,0.707106,0.707108,0],[0,-2,3,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]],
+        [[-8.81,23.43,16.78],[0,0.707106,0.707108,-0.000001],[0,-2,3,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]]];
+    ! way out
+    CONST robtarget pPaintOut{2}:=[
+        [[45.02,89.82,51.78],[0.000001,0.707106,0.707108,0],[0,-2,3,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]],
+        [[45.02,89.82,453.28],[0,0.707106,0.707108,-0.000001],[0,-1,2,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]]];
+
+    ! pick and place (wobjBasket, tVacuum)
+    CONST robtarget pPickIn{2}:=[
+        [[1000.37,444.02,879.66],[0.270598,-0.653282,0.653281,0.270598],[0,0,-1,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]],
+        [[854.63,194.3,605.94],[0.006625,0.746832,-0.664332,-0.029344],[0,-1,0,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]]];
+    CONST robtarget pPick:=[[854.63,194.3,48.01],[0.006625,0.746832,-0.664332,-0.029344],[0,-2,2,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]]; ! shirt on the conveyor
+    ! to the basket, the last one is above it
+    CONST robtarget pCarry{3}:=[
+        [[854.63,194.3,337.16],[0.006625,0.746832,-0.664332,-0.029344],[0,-1,0,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]],
+        [[1461.94,-242.22,337.16],[0.006625,0.746832,-0.664332,-0.029344],[-1,0,-2,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]],
+        [[1749.6,-610.25,339.08],[0.006625,0.746832,-0.664332,-0.029344],[-2,0,-2,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]]];
+    CONST robtarget pStack:=[[1749.6,-610.25,-465.25],[0.006625,0.746832,-0.664332,-0.029344],[-2,0,-2,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]]; ! first shirt
+    ! way back
+    CONST robtarget pReturn{3}:=[
+        [[1939.76,-551.82,470.15],[0.006625,0.746832,-0.664332,-0.029344],[-2,0,-2,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]],
+        [[1534.21,-551.82,470.15],[0.006625,0.746832,-0.664332,-0.029344],[-2,0,-2,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]],
+        [[1265.93,-184.71,470.15],[0.006625,0.746832,-0.664332,-0.029344],[-1,0,-1,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]]];
+
+    ! counters
+    PERS num nStacked:=0;
+    PERS num nTotal:=0;
+    PERS num nBaskets:=0;
+    PERS num nCycleTime:=0;
+    PERS num nAvgCycle:=0;
+    VAR signaldo doTShirt;
+    VAR signaldi diTShirt;
+    VAR signaldo doPaint;
+    VAR signaldo doBasketFull;
+    VAR signaldi diBasketEmpty;
+
+    PROC MapSignals()
+        AliasIO doTShirt_L,doTShirt;
+        AliasIO diTShirt_L,diTShirt;
+        AliasIO doPaint_L,doPaint;
+        AliasIO doBasketFull_L,doBasketFull;
+        AliasIO diBasketEmpty_L,diBasketEmpty;
+    ENDPROC
+ENDMODULE
